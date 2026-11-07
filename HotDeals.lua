@@ -1,6 +1,8 @@
 local ADDON_NAME, _ = ...
+local ADDON_MSG = "|cffB0C4DE["..ADDON_NAME.."]|r"
 
 local DEAL_RATIO_THRESHOLD = 50 -- minimum percent
+
 
 HotDealsMixin = {}
 
@@ -46,7 +48,7 @@ function HotDealsMixin:OnEvent(event, ...)
                     self:TriggerUpdate()
                 end)
             else
-                print("|cffB0C4DE["..ADDON_NAME.."]|r Auctionator API not found!")
+                print(ADDON_MSG.." Auctionator API not found!")
             end
         end
     elseif event == "BAG_UPDATE_DELAYED" then
