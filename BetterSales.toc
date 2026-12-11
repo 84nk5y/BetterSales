@@ -1,4 +1,4 @@
-## Interface: 120105, 16001
+## Interface: 120107, 16001
 ## Title: BetterSales
 ## Category-enUS: Better UI
 ## IconTexture: 618858
