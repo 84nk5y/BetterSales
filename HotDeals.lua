@@ -1,6 +1,8 @@
 local ADDON_NAME, _ = ...
 local ADDON_MSG = "|cffB0C4DE["..ADDON_NAME.."]|r"
 
+local SavedVars = nil
+
 local DEAL_RATIO_THRESHOLD = 50 -- minimum percent
 
 
@@ -11,6 +13,7 @@ function HotDealsMixin:OnLoad()
     self.updatePending = false
     self.renderingPending = false
 
+    self:SetShown(false)
     self:RegisterForDrag("LeftButton")
     self:SetScript("OnDragStart", self.StartMoving)
     self:SetScript("OnDragStop", self.StopMovingOrSizing)
@@ -40,16 +43,20 @@ function HotDealsMixin:TriggerRendering()
 end
 
 function HotDealsMixin:OnEvent(event, ...)
-    if event == "ADDON_LOADED" then
-        local addonLoaded = ...
-        if addonLoaded == ADDON_NAME then
-            if Auctionator and Auctionator.API and Auctionator.API.v1 then
-                Auctionator.API.v1.RegisterForDBUpdate(ADDON_NAME, function()
-                    self:TriggerUpdate()
-                end)
-            else
-                print(ADDON_MSG.." Auctionator API not found!")
-            end
+    if event == "ADDON_LOADED" and ... == ADDON_NAME then
+        self:UnregisterEvent("ADDON_LOADED")
+
+        BS_SavedVars = BS_SavedVars or { show = true }
+        SavedVars = BS_SavedVars
+
+        self:SetShown(SavedVars.show)
+
+        if Auctionator and Auctionator.API and Auctionator.API.v1 then
+            Auctionator.API.v1.RegisterForDBUpdate(ADDON_NAME, function()
+                self:TriggerUpdate()
+            end)
+        else
+            print(ADDON_MSG.." Auctionator API not found!")
         end
     elseif event == "BAG_UPDATE_DELAYED" then
         self:TriggerUpdate()
@@ -228,8 +235,17 @@ function HotDealsMixin:RenderListElements()
 end
 
 
+MainMenuBarBackpackButton:HookScript("OnClick", function(self)
+    if IsShiftKeyDown() then
+        SavedVars.show = not HotDealsFrame:IsShown()
+        HotDealsFrame:SetShown(SavedVars.show)
+    end
+end)
+
+
 SLASH_BetterBeals1 = "/bd"
 
 SlashCmdList["BetterBeals"] = function(arg)
-    HotDealsFrame:Show()
+    SavedVars.show = not HotDealsFrame:IsShown()
+    HotDealsFrame:SetShown(SavedVars.show)
 end
